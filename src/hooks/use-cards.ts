@@ -28,6 +28,11 @@ export const useCards = () => {
       }
     }
 
+    const drawMode = localStorage.getItem(TOGGLE_DRAW_MODE_KEY);
+    if (drawMode) {
+      setFingerDraw(JSON.parse(drawMode));
+    }
+
     const savedMode = localStorage.getItem(TOGGLE_MODE_KEY);
     if (savedMode !== null) {
       const parsed = parseInt(savedMode, 10);

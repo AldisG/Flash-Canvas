@@ -15,6 +15,10 @@ const Practice = () => {
     const [deck, setDeck] = useState<number[]>([]);
 
     useEffect(() => {
+        console.log('fingerDraw: ', fingerDraw);
+    }, [fingerDraw])
+
+    useEffect(() => {
         if (isLoaded && cards.length > 0) {
             const initialDeck = [...cards.keys()];
             setDeck(initialDeck);
