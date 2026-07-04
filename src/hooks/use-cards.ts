@@ -10,11 +10,13 @@ export interface Card {
 
 const STORAGE_KEY = 'language_learning_cards';
 const TOGGLE_MODE_KEY = 'language_learning_toggle_mode';
+const TOGGLE_DRAW_MODE_KEY = 'language_learning_draw_mode'
 
 export const useCards = () => {
   const [cards, setCards] = useState<Card[]>([]);
   const [toggleMode, setToggleMode] = useState<number>(0);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [fingerDraw, setFingerDraw] = useState(false);
 
   useEffect(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -45,6 +47,11 @@ export const useCards = () => {
     localStorage.setItem(TOGGLE_MODE_KEY, String(mode));
   };
 
+  const saveToggleDrawMode = (mode: boolean) => {
+    setFingerDraw(mode);
+    localStorage.setItem(TOGGLE_DRAW_MODE_KEY, String(mode));
+  }
+
   const addCard = (card: Omit<Card, 'id'>) => {
     const newCard = { ...card, id: crypto.randomUUID() };
     saveCards([...cards, newCard]);
@@ -73,5 +80,5 @@ export const useCards = () => {
     }
   };
 
-  return { cards, isLoaded, toggleMode, addCard, updateCard, deleteCard, deleteMultipleCards, clearAllCards, saveToggleMode };
+  return { cards, isLoaded, toggleMode, fingerDraw, addCard, updateCard, deleteCard, deleteMultipleCards, clearAllCards, saveToggleMode, saveToggleDrawMode };
 };

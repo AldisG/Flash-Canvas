@@ -9,7 +9,7 @@ import NoCardsFound from './NoCardsFound';
 import WordCard from './WordCard';
 
 const Practice = () => {
-    const { cards, isLoaded, saveToggleMode, toggleMode } = useCards();
+    const { cards, isLoaded, saveToggleMode, toggleMode, fingerDraw, saveToggleDrawMode } = useCards();
     const [currentIndex, setCurrentIndex] = useState<number>(-1);
     const [showMeaning, setShowMeaning] = useState(false);
     const [deck, setDeck] = useState<number[]>([]);
@@ -78,7 +78,13 @@ const Practice = () => {
                     <WordCard card={currentCard} showMeaning={showMeaning} showMeaningFirst={toggleMode} />
 
                     <div className='grid gap-y-4'>
-                        <PracticeCanvas nextCard={nextCard} shuffleDeck={shuffleDeck}>
+                        <PracticeCanvas 
+                            nextCard={nextCard} 
+                            shuffleDeck={shuffleDeck} 
+                            canClickNext={deck.length} 
+                            fingerDraw={fingerDraw}
+                            saveToggleDrawMode={saveToggleDrawMode}
+                            >
                             <>
                                 <Button className='w-1/5'
                                     variant='outline'

@@ -7,6 +7,9 @@ type Props = {
     nextCard: Function;
     children?: React.ReactNode;
     shuffleDeck: Function;
+    canClickNext: number;
+    fingerDraw: boolean;
+    saveToggleDrawMode: Function;
 }
 
 const getSvgPathFromStroke = (stroke: number[][]): string => {
@@ -23,16 +26,15 @@ const getSvgPathFromStroke = (stroke: number[][]): string => {
     return d.join(' ');
 }
 
-const PracticeCanvas = ({ nextCard, children, shuffleDeck }: Props) => {
+const PracticeCanvas = ({ nextCard, children, shuffleDeck, canClickNext, fingerDraw, saveToggleDrawMode }: Props) => {
     const svgRef = useRef<SVGSVGElement>(null);
     const [strokes, setStrokes] = useState<number[][][]>([]);
     const currentStroke = useRef<number[][]>([]);
     const activePointerId = useRef<number | null>(null);
     const [, forceUpdate] = useState(0);
-    const [penOnly, setPenOnly] = useState(true);
 
     const isAllowedInput = (e: PointerEvent | React.PointerEvent<SVGSVGElement>): boolean => {
-        if (!penOnly) return true;
+        if (!fingerDraw) return true;
         return e.pointerType === 'pen' || e.pointerType === 'mouse';
     };
 
@@ -91,6 +93,12 @@ const PracticeCanvas = ({ nextCard, children, shuffleDeck }: Props) => {
         shuffleDeck(); 
     };
 
+    const handleToggleDrawMode = () => {
+        saveToggleDrawMode(!fingerDraw)
+    }
+
+    const disableNextBtn = canClickNext <= 0
+
     const strokeOptions = { size: 6, thinning: 0.5, smoothing: 0.5, streamline: 0.5 };
 
     return (
@@ -114,11 +122,11 @@ const PracticeCanvas = ({ nextCard, children, shuffleDeck }: Props) => {
                 <Button
                     className='w-1/5 bg-transparent text-white'
                     variant="outline"
-                    title={penOnly ? 'Pen only (tap to allow finger)' : 'Finger allowed (tap for pen only)'}
+                    title={fingerDraw ? 'Pen only (tap to allow finger)' : 'Finger allowed (tap for pen only)'}
                     size='sm'
-                    onClick={() => setPenOnly(p => !p)}
+                    onClick={handleToggleDrawMode}
                 >
-                    {penOnly ? <PenLine /> : <Hand />}
+                    {fingerDraw ? <PenLine /> : <Hand />}
                 </Button>
                 {children}
                 <Button 
@@ -126,6 +134,7 @@ const PracticeCanvas = ({ nextCard, children, shuffleDeck }: Props) => {
                     variant="outline" 
                     size='sm' 
                     title="Next Word"
+                    disabled={disableNextBtn}
                     onClick={handleNextCardEmit}>
                     Next
                 </Button>
