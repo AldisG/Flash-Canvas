@@ -14,15 +14,15 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />
-      <Sonner />
+      <Sonner className="fixed" richColors={true} />
       <BrowserRouter future={{
         v7_startTransition: true,
         v7_relativeSplatPath: true,     
       }}>
         <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/practice" element={<Practice />} />
-          <Route path="/manage" element={<Manage />} />
+          <Route path="/Flash-Canvas/" element={<Index />} />
+          <Route path="/Flash-Canvas/practice" element={<Practice />} />
+          <Route path="/Flash-Canvas/manage" element={<Manage />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
