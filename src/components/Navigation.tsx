@@ -43,7 +43,7 @@ const Navigation = ({ isBar }: NavigationProps) => {
         // const timestamp = new Date().toISOString().split("T")[0];
 
         link.href = url;
-        link.download = `${STORAGE_KEY}.json`;
+        link.download = `${STORAGE_KEY}-${timestamp}.json`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
