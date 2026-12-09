@@ -56,14 +56,21 @@ const Manage = () => {
 
     const handleWriteSearchWords = (target: EventTarget & HTMLInputElement) => {
         const value = target.value;
+
         setsearchedWord(value);
-        setCurrentPage(1); // reset to page 1 on search
+        setCurrentPage(1);
 
         const cleanSearchWord = value.trim();
+        
+        const cleanTextFromSymbols = (value: string): string => {
+            const cleanedInput = value.replace(/[^\p{L}\p{N}\s]/gu, "");
+            return cleanedInput || ''
+        }
+
         const filteredCardsList = cards.filter((card: CardModel) =>
-            card.context.includes(cleanSearchWord) ||
-            card.meaning.includes(cleanSearchWord) ||
-            card.word.includes(cleanSearchWord)
+            cleanTextFromSymbols(card.context).includes(cleanSearchWord) ||
+            cleanTextFromSymbols(card.meaning).includes(cleanSearchWord) ||
+            cleanTextFromSymbols(card.word).includes(cleanSearchWord)
         );
         setfilteredCards(filteredCardsList);
     };
