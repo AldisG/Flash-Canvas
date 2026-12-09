@@ -10,9 +10,7 @@ import {
 import { useLocation, useNavigate } from "react-router-dom";
 import { BookOpen, Settings, Download, Upload, Settings2 } from "lucide-react";
 import { useRef, useState } from "react";
-import { DialogClose } from "@radix-ui/react-dialog";
-
-const STORAGE_KEY = "language_learning_cards";
+import { useCards } from "@/hooks/use-cards";
 
 interface NavigationProps {
     isBar?: boolean;
@@ -21,6 +19,7 @@ interface NavigationProps {
 const Navigation = ({ isBar }: NavigationProps) => {
     const navigate = useNavigate();
     const { pathname } = useLocation();
+    const { getExportData, importCards } = useCards();
     const [importExportDataModal, setImportExportDataModal] = useState(false);
     const [statusMsg, setStatusMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -31,7 +30,7 @@ const Navigation = ({ isBar }: NavigationProps) => {
     };
 
     const handleExport = () => {
-        const data = localStorage.getItem(STORAGE_KEY);
+        const data = getExportData();
         if (!data) {
             setStatusMsg({ type: "error", text: "No saved data found to export." });
             return;
@@ -40,10 +39,12 @@ const Navigation = ({ isBar }: NavigationProps) => {
         const blob = new Blob([data], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
-        const timestamp = new Date().toISOString().split("T")[0];
+        const now = new Date();
+        const pad = (value: number) => String(value).padStart(2, "0");
+        const timestamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}`;
 
         link.href = url;
-        link.download = `${STORAGE_KEY}-${timestamp}.json`;
+        link.download = `language_learning_cards-${timestamp}.json`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -64,11 +65,13 @@ const Navigation = ({ isBar }: NavigationProps) => {
         reader.onload = (event) => {
             try {
                 const text = event.target?.result as string;
-                const parsed = JSON.parse(text); // validate it's real JSON
+                const parsed: unknown = JSON.parse(text);
+                if (!importCards(parsed)) {
+                    setStatusMsg({ type: "error", text: "Invalid data file. Import failed." });
+                    return;
+                }
 
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
                 setStatusMsg({ type: "success", text: "Data imported successfully. Reloading..." });
-
                 setTimeout(() => window.location.reload(), 1000);
             } catch (err) {
                 setStatusMsg({ type: "error", text: "Invalid JSON file. Import failed." });
