@@ -1,7 +1,7 @@
 {
-  "name": "Flash Cards",
-  "short_name": "Flash Cards",
-  "description": "Language practice flashcards tool",
+  "name": "Flash Canvas",
+  "short_name": "Flash Canvas",
+  "description": "Language practice - flashcards canvas tool",
   "start_url": "/Flas-Canvas/",
   "display": "standalone",
   "background_color": "#ffffff",
