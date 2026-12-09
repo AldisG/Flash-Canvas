@@ -50,12 +50,14 @@ const Navigation = ({ isBar }: NavigationProps) => {
                     <div className="flex gap-x-4">
                         <Button
                             variant="outline"
+                            size='sm'
                             className={`px-2 py-1 text-sm text-white shadow-md bg-transparent active:bg-sky-700 ${pathname == '/Flash-Canvas/practice' && 'bg-sky-700'}`}
                             onClick={() => { navigate('/Flash-Canvas/practice') }}>
                             Practice
                         </Button>
                         <Button
                             variant="outline"
+                            size='sm'
                             className={`px-2 py-1 text-sm text-white shadow-md bg-transparent active:bg-sky-700 ${pathname == '/Flash-Canvas/manage' && 'bg-sky-700'}`}
                             onClick={() => navigate('/Flash-Canvas/manage')}>
                             Manage Cards
@@ -64,6 +66,7 @@ const Navigation = ({ isBar }: NavigationProps) => {
 
                     <Button
                         variant="outline"
+                        size='sm'
                         className="px-2 py-1 text-sm text-white shadow-md bg-transparent active:bg-sky-700"
                         onClick={toggleImportExportDataModal}>
                         <Settings2 />
@@ -99,7 +102,7 @@ const Navigation = ({ isBar }: NavigationProps) => {
                         <DialogDescription>
                             Export your saved flashcards to a file, or import a previously saved file to restore them.
                         </DialogDescription>
-                        <small className="text-slate-500">Ver: 1.0.0</small>
+                        <small className="text-slate-500">Ver: 1.0.1</small>
                     </DialogHeader>
 
                     <div className="flex flex-col gap-3 py-2">
