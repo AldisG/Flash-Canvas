@@ -4,12 +4,13 @@ import { Eraser, Shuffle, PenLine, Hand } from "lucide-react";
 import { getStroke } from 'perfect-freehand';
 
 type Props = {
-    nextCard: Function;
+    nextCard: () => void;
     children?: React.ReactNode;
-    shuffleDeck: Function;
+    belowCanvas?: React.ReactNode;
+    shuffleDeck: () => void;
     canClickNext: number;
     fingerDraw: boolean;
-    saveToggleDrawMode: Function;
+    saveToggleDrawMode: (mode: boolean) => void;
 }
 
 const getSvgPathFromStroke = (stroke: number[][]): string => {
@@ -26,7 +27,7 @@ const getSvgPathFromStroke = (stroke: number[][]): string => {
     return d.join(' ');
 }
 
-const PracticeCanvas = ({ nextCard, children, shuffleDeck, canClickNext, fingerDraw, saveToggleDrawMode }: Props) => {
+const PracticeCanvas = ({ nextCard, children, belowCanvas, shuffleDeck, canClickNext, fingerDraw, saveToggleDrawMode }: Props) => {
     const svgRef = useRef<SVGSVGElement>(null);
     const [strokes, setStrokes] = useState<number[][][]>([]);
     const currentStroke = useRef<number[][]>([]);
@@ -83,39 +84,39 @@ const PracticeCanvas = ({ nextCard, children, shuffleDeck, canClickNext, fingerD
         forceUpdate(n => n + 1);
     };
 
-    const handleNextCardEmit = () => { 
-        clearCanvas(); 
-        nextCard(); 
+    const handleNextCardEmit = () => {
+        clearCanvas();
+        nextCard();
     };
 
-    const handleClickShuffle = () => { 
-        clearCanvas(); 
-        shuffleDeck(); 
+    const handleClickShuffle = () => {
+        clearCanvas();
+        shuffleDeck();
     };
 
     const handleToggleDrawMode = () => {
-        saveToggleDrawMode(!fingerDraw)
+        saveToggleDrawMode(!fingerDraw);
     }
 
-    const disableNextBtn = canClickNext <= 0
+    const disableNextBtn = canClickNext <= 0;
 
     const strokeOptions = { size: 6, thinning: 0.5, smoothing: 0.5, streamline: 0.5 };
 
     return (
         <div className="w-full space-y-2">
             <div className={`flex items-center mb-6 gap-x-2 ${children && 'justify-evenly'}`}>
-                <Button 
-                    size='sm' 
-                    className='w-1/5 bg-transparent text-white' 
-                    variant="outline" 
+                <Button
+                    size='sm'
+                    className='w-1/5 bg-transparent text-white'
+                    variant="outline"
                     onClick={clearCanvas}>
                     <Eraser />
                 </Button>
-                <Button 
-                    className='w-1/5' 
-                    variant="outline" 
-                    title='shuffle' 
-                    size='sm' 
+                <Button
+                    className='w-1/5'
+                    variant="outline"
+                    title='shuffle'
+                    size='sm'
                     onClick={handleClickShuffle}>
                     <Shuffle />
                 </Button>
@@ -129,15 +130,6 @@ const PracticeCanvas = ({ nextCard, children, shuffleDeck, canClickNext, fingerD
                     {fingerDraw ? <PenLine /> : <Hand />}
                 </Button>
                 {children}
-                <Button 
-                    className='w-1/5 bg-sky-600 text-white' 
-                    variant="outline" 
-                    size='sm' 
-                    title="Next Word"
-                    disabled={disableNextBtn}
-                    onClick={handleNextCardEmit}>
-                    Next
-                </Button>
             </div>
 
             <div className="border-2 border-dashed border-muted rounded-xl overflow-hidden bg-white">
@@ -165,6 +157,19 @@ const PracticeCanvas = ({ nextCard, children, shuffleDeck, canClickNext, fingerD
                         />
                     )}
                 </svg>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+                {belowCanvas}
+                <Button
+                    className='w-full bg-sky-600 text-white'
+                    variant="outline"
+                    size='sm'
+                    title="Next Word"
+                    disabled={disableNextBtn}
+                    onClick={handleNextCardEmit}>
+                    Next
+                </Button>
             </div>
         </div>
     );
