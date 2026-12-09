@@ -19,10 +19,10 @@ interface NavigationProps {
 const Navigation = ({ isBar }: NavigationProps) => {
     const navigate = useNavigate();
     const { pathname } = useLocation();
-    const { getExportData, importCards } = useCards();
     const [importExportDataModal, setImportExportDataModal] = useState(false);
-    const [statusMsg, setStatusMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
+    const [statusMsg, setStatusMsg] = useState<{ type: "success" | "error"; text: string }>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const {exportCards, importCards} = useCards();
 
     const toggleImportExportDataModal = () => {
         setStatusMsg(null);
@@ -30,61 +30,18 @@ const Navigation = ({ isBar }: NavigationProps) => {
     };
 
     const handleExport = () => {
-        const data = getExportData();
-        if (!data) {
-            setStatusMsg({ type: "error", text: "No saved data found to export." });
-            return;
-        }
-
-        const blob = new Blob([data], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        const now = new Date();
-        const pad = (value: number) => String(value).padStart(2, "0");
-        const timestamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}`;
-
-        link.href = url;
-        link.download = `language_learning_cards-${timestamp}.json`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-
-        setStatusMsg({ type: "success", text: "Data exported successfully." });
+        const actionResponse = exportCards();
+        setStatusMsg(actionResponse);
     };
 
-    const handleImportClick = () => {
+    const handleImport = () => {
         fileInputRef.current?.click();
     };
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-
-        const reader = new FileReader();
-        reader.onload = (event) => {
-            try {
-                const text = event.target?.result as string;
-                const parsed: unknown = JSON.parse(text);
-                if (!importCards(parsed)) {
-                    setStatusMsg({ type: "error", text: "Invalid data file. Import failed." });
-                    return;
-                }
-
-                setStatusMsg({ type: "success", text: "Data imported successfully. Reloading..." });
-                setTimeout(() => window.location.reload(), 1000);
-            } catch (err) {
-                setStatusMsg({ type: "error", text: "Invalid JSON file. Import failed." });
-            }
-        };
-        reader.onerror = () => {
-            setStatusMsg({ type: "error", text: "Could not read the file." });
-        };
-        reader.readAsText(file);
-
-        // reset so selecting the same file again still fires onChange
-        e.target.value = "";
-    };
+        const actionResponse = importCards(e);
+        setStatusMsg(actionResponse);
+     };
 
     return (
         <>
@@ -145,7 +102,7 @@ const Navigation = ({ isBar }: NavigationProps) => {
                     </DialogHeader>
 
                     <div className="flex flex-col gap-3 py-2">
-                        <Button onClick={handleImportClick} variant="outline" className="w-full justify-start">
+                        <Button onClick={handleImport} variant="outline" className="w-full justify-start">
                             <Upload className="mr-2 w-4 h-4" />
                             Import Data
                         </Button>

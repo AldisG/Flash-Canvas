@@ -60,6 +60,23 @@ const Practice = () => {
 
     if (!isLoaded) return <div className="flex items-center justify-center min-h-screen">Loading...</div>;
 
+    const togglerForInfoType =  <Button 
+                                    className='w-1/4'
+                                    variant='outline'
+                                    aria-label='Switch Places Meaning and Word'
+                                    onClick={toggleShowMeaningFirst}
+                                    size='sm'>
+                                        {CorrectIcon[toggleMode]}
+                                </Button>
+    const showAnswer =  <Button 
+                            className='w-1/4 md:w-1/3'
+                            title={showMeaning ? "Hide Meaning" : "Show Meaning"} 
+                            variant="secondary" 
+                            size='sm' 
+                            onClick={() => setShowMeaning(!showMeaning)}>
+                            {showMeaning ? <EyeOff /> : <Eye />}
+                        </Button>
+
     return (
         <ContentWrapper>
             <Navigation isBar />
@@ -84,25 +101,9 @@ const Practice = () => {
                             canClickNext={deck.length} 
                             fingerDraw={fingerDraw}
                             saveToggleDrawMode={saveToggleDrawMode}
-                            >
-                            <>
-                                <Button className='w-1/5'
-                                    variant='outline'
-                                    aria-label='Switch Places Meaning and Word'
-                                    onClick={toggleShowMeaningFirst}
-                                    size='sm'>
-                                        {CorrectIcon[toggleMode]}
-                                </Button>
-                                <Button 
-                                    className='w-1/5' 
-                                    title={showMeaning ? "Hide Meaning" : "Show Meaning"} 
-                                    variant="secondary" 
-                                    size='sm' 
-                                    onClick={() => setShowMeaning(!showMeaning)}>
-                                    {showMeaning ? <EyeOff /> : <Eye />}
-                                </Button>
-                            </>
-                        </PracticeCanvas>
+                            togglerForInfoType={togglerForInfoType}
+                            showAnswer={showAnswer}
+                        />
                     </div>
                 </div>
             )}

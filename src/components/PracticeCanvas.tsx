@@ -5,7 +5,8 @@ import { getStroke } from 'perfect-freehand';
 
 type Props = {
     nextCard: () => void;
-    children?: React.ReactNode;
+    showAnswer: React.ReactNode;
+    togglerForInfoType: React.ReactNode;
     shuffleDeck: () => void;
     canClickNext: number;
     fingerDraw: boolean;
@@ -26,7 +27,7 @@ const getSvgPathFromStroke = (stroke: number[][]): string => {
     return d.join(' ');
 }
 
-const PracticeCanvas = ({ nextCard, children, belowCanvas, shuffleDeck, canClickNext, fingerDraw, saveToggleDrawMode }: Props) => {
+const PracticeCanvas = ({ nextCard, togglerForInfoType, showAnswer, shuffleDeck, canClickNext, fingerDraw, saveToggleDrawMode }: Props) => {
     const svgRef = useRef<SVGSVGElement>(null);
     const [strokes, setStrokes] = useState<number[][][]>([]);
     const currentStroke = useRef<number[][]>([]);
@@ -102,25 +103,18 @@ const PracticeCanvas = ({ nextCard, children, belowCanvas, shuffleDeck, canClick
     const strokeOptions = { size: 6, thinning: 0.5, smoothing: 0.5, streamline: 0.5 };
 
     return (
-        <div className="w-full space-y-2">
-            <div className={`flex items-center mb-6 gap-x-2 ${children && 'justify-evenly'}`}>
+        <div className="w-full">
+            <div className={`flex items-center mb-2 gap-x-2 ${togglerForInfoType && 'justify-evenly'}`}>
                 <Button
-                    size='sm'
-                    className='w-1/5 bg-transparent text-white'
+                    className='w-1/4 bg-transparent text-white'
                     variant="outline"
+                    size='sm'
+                    title='Erase board'
                     onClick={clearCanvas}>
                     <Eraser />
                 </Button>
                 <Button
-                    className='w-1/5'
-                    variant="outline"
-                    title='shuffle'
-                    size='sm'
-                    onClick={handleClickShuffle}>
-                    <Shuffle />
-                </Button>
-                <Button
-                    className='w-1/5 bg-transparent text-white'
+                    className='w-1/4 bg-transparent text-white'
                     variant="outline"
                     title={fingerDraw ? 'Pen only (tap to allow finger)' : 'Finger allowed (tap for pen only)'}
                     size='sm'
@@ -128,9 +122,19 @@ const PracticeCanvas = ({ nextCard, children, belowCanvas, shuffleDeck, canClick
                 >
                     {fingerDraw ? <PenLine /> : <Hand />}
                 </Button>
+                <Button
+                    className='w-1/4'
+                    variant="outline"
+                    title='Shuffle deck'
+                    size='sm'
+                    onClick={handleClickShuffle}>
+                    <Shuffle />
+                </Button>
+
+                {togglerForInfoType}
             </div>
 
-            <div className="border-2 border-dashed border-muted rounded-xl overflow-hidden bg-white">
+            <div className="border-2 border-dashed border-muted rounded-xl overflow-hidden bg-white mb-2">
                 <svg
                     ref={svgRef}
                     onPointerDown={startDrawing}
@@ -139,7 +143,7 @@ const PracticeCanvas = ({ nextCard, children, belowCanvas, shuffleDeck, canClick
                     onPointerCancel={stopDrawing}
                     onPointerLeave={stopDrawing}
                     style={{ touchAction: 'none', userSelect: 'none', display: 'block' }}
-                    className="w-full h-[calc(45vh-4rem)] md:h-[calc(70vh-8rem+2px)] cursor-crosshair"
+                    className="w-full h-[calc(45vh-4rem)] md:h-[calc(66vh-8rem+2px)] cursor-crosshair"
                 >
                     {strokes.map((stroke, i) => (
                         <path
@@ -157,10 +161,10 @@ const PracticeCanvas = ({ nextCard, children, belowCanvas, shuffleDeck, canClick
                 </svg>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 mb-6">
-                {children}
+            <div className="flex gap-2 mb-6 justify-end">
+                {showAnswer}
                 <Button
-                    className='w-full bg-sky-600 text-white'
+                    className='text-white bg-transparent w-1/4 md:w-1/3'
                     variant="outline"
                     size='sm'
                     title="Next Word"

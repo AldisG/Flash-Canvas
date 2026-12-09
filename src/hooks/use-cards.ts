@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, SetStateAction } from 'react';
 import { toast } from 'sonner';
 
 export interface Card {
@@ -85,5 +85,114 @@ export const useCards = () => {
     }
   };
 
-  return { cards, isLoaded, toggleMode, fingerDraw, addCard, updateCard, deleteCard, deleteMultipleCards, clearAllCards, saveToggleMode, saveToggleDrawMode };
+  type ToasterResponse = {
+    type: "success" | "error";
+    text: string;
+  }
+  const exportCards = (): ToasterResponse => {
+    const data = localStorage.getItem(STORAGE_KEY);
+
+    if (!data) {
+      return { type: "error", text: "No saved data found to export." }
+    }
+
+    const blob = new Blob([data], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const now = new Date();
+    const pad = (value: number) => String(value).padStart(2, "0");
+    const timestamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}`;
+
+    link.href = url;
+    link.download = `language_learning_cards-${timestamp}.json`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    return { type: "success", text: "Data exported successfully." }
+  };
+
+  const isValidCardsData = (data: unknown): boolean => {
+    return Array.isArray(data) && data.every(
+      (card) => typeof card === "object" && card !== null
+    );
+  }
+
+  const importCards = (e: React.ChangeEvent<HTMLInputElement>): ToasterResponse => {
+    const file = e.target.files?.[0];
+
+    if (!file) {
+      return { type: "error", text: "No file selected." };
+    }
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const text = event.target?.result as string;
+        const parsed = JSON.parse(text);
+
+        if (!isValidCardsData(parsed)) {
+          return { type: "error", text: "Invalid data file. Import failed." };
+        }
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+        setTimeout(() => window.location.reload(), 1000);
+        return { type: "success", text: "Data imported successfully. Reloading..." };
+      } catch (err) {
+        return { type: "error", text: "Invalid JSON file. Import failed." };
+      }
+    };
+    reader.onerror = () => {
+      return { type: "error", text: "Could not read the file." };
+    };
+    reader.readAsText(file);
+
+    // reset so selecting the same file again still fires onChange
+    e.target.value = "";
+  };
+
+  // const importCards = (e: React.ChangeEvent<HTMLInputElement>): ToasterResponse => {
+  //   const file = e.target.files?.[0];
+  //   if (!file) return { type: "error", text: "No file selected." };
+
+  //   const reader = new FileReader();
+  //   reader.onload = async (event) => {
+  //     try {
+  //       const text = event.target?.result as string;
+  //       const parsed = JSON.parse(text);
+  //       if (!importCards(parsed)) {
+  //         return { type: "error", text: "Invalid data file. Import failed." };
+  //       }
+
+  //       setTimeout(() => window.location.reload(), 1000);
+  //       return { type: "success", text: "Data imported successfully. Reloading..." };
+  //     } catch (err) {
+  //       return { type: "error", text: "Invalid JSON file. Import failed." };
+  //     }
+  //   };
+  //   reader.onerror = () => {
+  //     return { type: "error", text: "Could not read the file." };
+  //   };
+  //   reader.readAsText(file);
+
+  //   // reset so selecting the same file again still fires onChange
+  //   e.target.value = ""; // might need a return string here
+  // }
+
+  return {
+    cards,
+    isLoaded,
+    toggleMode,
+    fingerDraw,
+    addCard,
+    updateCard,
+    deleteCard,
+    deleteMultipleCards,
+    clearAllCards,
+    saveToggleMode,
+    saveToggleDrawMode,
+    exportCards,
+    importCards
+  };
 };
