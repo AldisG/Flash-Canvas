@@ -99,6 +99,7 @@ const Navigation = ({ isBar }: NavigationProps) => {
                         <DialogDescription>
                             Export your saved flashcards to a file, or import a previously saved file to restore them.
                         </DialogDescription>
+                        <small className="text-slate-500">Ver: 1.0.0</small>
                     </DialogHeader>
 
                     <div className="flex flex-col gap-3 py-2">
