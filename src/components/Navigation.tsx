@@ -40,7 +40,7 @@ const Navigation = ({ isBar }: NavigationProps) => {
         const blob = new Blob([data], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
-        // const timestamp = new Date().toISOString().split("T")[0];
+        const timestamp = new Date().toISOString().split("T")[0];
 
         link.href = url;
         link.download = `${STORAGE_KEY}-${timestamp}.json`;
