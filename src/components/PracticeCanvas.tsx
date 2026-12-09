@@ -6,7 +6,6 @@ import { getStroke } from 'perfect-freehand';
 type Props = {
     nextCard: () => void;
     children?: React.ReactNode;
-    belowCanvas?: React.ReactNode;
     shuffleDeck: () => void;
     canClickNext: number;
     fingerDraw: boolean;
@@ -129,7 +128,6 @@ const PracticeCanvas = ({ nextCard, children, belowCanvas, shuffleDeck, canClick
                 >
                     {fingerDraw ? <PenLine /> : <Hand />}
                 </Button>
-                {children}
             </div>
 
             <div className="border-2 border-dashed border-muted rounded-xl overflow-hidden bg-white">
@@ -159,8 +157,8 @@ const PracticeCanvas = ({ nextCard, children, belowCanvas, shuffleDeck, canClick
                 </svg>
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
-                {belowCanvas}
+            <div className="grid grid-cols-2 gap-2 mb-6">
+                {children}
                 <Button
                     className='w-full bg-sky-600 text-white'
                     variant="outline"
