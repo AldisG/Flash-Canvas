@@ -22,6 +22,10 @@ const Practice = () => {
         }
     }, [isLoaded, cards]);
 
+    useEffect(() => {
+        shuffleDeck();
+    }, []);
+
     const nextCard = () => {
         if (deck.length === 0) return;
         let nextIdx = currentIndex + 1;
