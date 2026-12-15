@@ -100,7 +100,7 @@ const PracticeCanvas = ({ nextCard, togglerForInfoType, showAnswer, shuffleDeck,
 
     const disableNextBtn = canClickNext <= 0;
 
-    const strokeOptions = { size: 6, thinning: 0.5, smoothing: 0.5, streamline: 0.5 };
+    const strokeOptions = { size: 3, thinning: 0.5, smoothing: 0.5, streamline: 0.5 };
 
     return (
         <div className="w-full">
