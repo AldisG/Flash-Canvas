@@ -19,12 +19,9 @@ const Practice = () => {
             const initialDeck = [...cards.keys()];
             setDeck(initialDeck);
             setCurrentIndex(0);
+            shuffleDeck();
         }
     }, [isLoaded, cards]);
-
-    useEffect(() => {
-        shuffleDeck();
-    }, []);
 
     const nextCard = () => {
         if (deck.length === 0) return;
@@ -39,7 +36,11 @@ const Practice = () => {
     };
 
     const shuffleDeck = () => {
-        const newDeck = [...cards.keys()].sort(() => Math.random() - 0.5);
+        const arr = [...cards.keys()];
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
         setDeck(newDeck);
         setCurrentIndex(0);
         setShowMeaning(false);
