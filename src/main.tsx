@@ -1,27 +1,20 @@
+/// <reference types="vite-plugin-pwa/client" />
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./globals.css";
+import { registerSW } from "virtual:pwa-register";
 
 createRoot(document.getElementById("root")!).render(<App />);
 
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js").then((reg) => {
-      // Check for updates every time the app loads
-      reg.update();
-
-      reg.addEventListener("updatefound", () => {
-        const newWorker = reg.installing;
-        if (!newWorker) return;
-
-        newWorker.addEventListener("statechange", () => {
-          if (newWorker.state === "activated") {
-            window.location.reload();
-          }
-        });
-      });
-    }).catch((err) => {
-      console.error("Service worker registration failed:", err);
-    });
-  });
-}
+const updateSW = registerSW({
+  immediate: true,
+  onRegisteredSW(_swUrl, registration) {
+    // Poll for a new version periodically in case the tab stays open a long time
+    if (registration) {
+      setInterval(() => registration.update(), 60 * 1000);
+    }
+  },
+  onRegisterError(error) {
+    console.error("Service worker registration failed:", error);
+  },
+});
